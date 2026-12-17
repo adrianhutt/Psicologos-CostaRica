@@ -7,7 +7,7 @@ import { useStore } from '../lib/store'
 export function Logo({ light }: { light?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-      <img src="/favicon.svg" alt="" className="w-8 h-8" />
+      <img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" className="w-8 h-8" />
       <span className={light ? 'text-white' : 'text-slate-900'}>
         Sereno<span className="text-brand-500">.</span>
       </span>
