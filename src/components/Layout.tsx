@@ -18,6 +18,7 @@ export function Logo({ light }: { light?: boolean }) {
 const NAV = [
   { to: '/buscar', label: 'Buscar psicólogos' },
   { to: '/test', label: 'Test de orientación' },
+  { to: '/eventos', label: 'Talleres y cursos' },
   { to: '/recursos', label: 'Recursos' },
   { to: '/profesionales', label: 'Soy psicólogo/a' },
 ]
@@ -68,16 +69,24 @@ function Header() {
 
 function CrisisBar() {
   return (
-    <div className="bg-rose-50 border-b border-rose-100 text-rose-900 text-xs sm:text-sm">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-2 flex items-center gap-2 flex-wrap">
-        <LifeBuoy size={16} className="shrink-0" />
-        <span className="font-medium">¿Estás en crisis?</span>
-        {CRISIS_LINES.map((c) => (
-          <a key={c.number} href={`tel:${c.number}`} className="inline-flex items-center gap-1 underline underline-offset-2 hover:no-underline">
-            <Phone size={12} /> {c.name}: <b>{c.number}</b>
-          </a>
-        ))}
-        <Link to="/recursos#crisis" className="ml-auto hidden sm:inline underline underline-offset-2">Más ayuda inmediata</Link>
+    <div className="bg-rose-50 border-b-2 border-rose-200 text-rose-950">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 flex items-center gap-x-4 gap-y-2 flex-wrap">
+        <span className="flex items-center gap-2 text-base sm:text-lg font-bold">
+          <LifeBuoy size={22} className="shrink-0 text-rose-600" /> ¿Estás en crisis? Llamá ahora:
+        </span>
+        <Link to="/recursos#crisis" className="ml-auto md:order-last text-sm font-semibold underline underline-offset-2 hover:no-underline whitespace-nowrap">Más ayuda →</Link>
+        <div className="w-full md:w-auto grid grid-cols-3 md:flex gap-2">
+          {CRISIS_LINES.map((c) => (
+            <a
+              key={c.number}
+              href={`tel:${c.tel}`}
+              className={`flex flex-col md:flex-row items-center justify-center md:gap-2 rounded-xl px-2 md:px-3.5 py-1.5 md:py-2 font-semibold shadow-sm transition hover:-translate-y-px ${c.urgent ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-white text-rose-950 ring-1 ring-rose-200 hover:ring-rose-400'}`}
+            >
+              <span className="flex items-center gap-1 text-[11px] md:text-base font-normal opacity-90 whitespace-nowrap"><Phone size={14} className="shrink-0" /> {c.short}</span>
+              <b className="text-sm md:text-lg tabular-nums whitespace-nowrap">{c.number}</b>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -97,6 +106,7 @@ function Footer() {
             <li><Link to="/buscar" className="hover:text-white">Buscar psicólogos</Link></li>
             <li><Link to="/test" className="hover:text-white">Test de orientación</Link></li>
             <li><Link to="/mis-citas" className="hover:text-white">Mis citas</Link></li>
+            <li><Link to="/eventos" className="hover:text-white">Talleres y grupos</Link></li>
             <li><Link to="/recursos" className="hover:text-white">Recursos y guías</Link></li>
           </ul>
         </div>
@@ -104,6 +114,7 @@ function Footer() {
           <h4 className="text-white font-semibold mb-3">Profesionales</h4>
           <ul className="space-y-2 text-sm">
             <li><Link to="/profesionales" className="hover:text-white">Unirme a Sereno</Link></li>
+            <li><Link to="/eventos?para=profesionales" className="hover:text-white">Cursos y congresos</Link></li>
             <li><Link to="/panel" className="hover:text-white">Panel profesional (demo)</Link></li>
           </ul>
         </div>

@@ -1,8 +1,9 @@
-import { CalendarClock, MapPin, Monitor, Tag } from 'lucide-react'
+import { CalendarClock, MapPin, Monitor, PlayCircle, Tag, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { nextAvailable, type Psychologist } from '../data/psychologists'
 import { specialtyLabel } from '../data/taxonomy'
 import { crc, km, relativeDay } from '../lib/format'
+import { useStore } from '../lib/store'
 import { Avatar, Chip, FavButton, Stars, Verified } from './ui'
 
 export default function PsychologistCard({
@@ -19,6 +20,7 @@ export default function PsychologistCard({
   onBook?: (p: Psychologist) => void
 }) {
   const next = nextAvailable(p)
+  const hasVideo = useStore((s) => !!s.videos[p.id])
   return (
     <article
       onMouseEnter={() => onHover?.(p.id)}
@@ -38,6 +40,10 @@ export default function PsychologistCard({
             <Stars value={p.rating} />
             <span className="font-medium">{p.rating}</span>
             <span className="text-slate-500">({p.reviewCount} opiniones)</span>
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+            <span className="flex items-center gap-1"><Users size={13} /> {p.stats.patients.toLocaleString('es-CR')} personas atendidas</span>
+            {hasVideo && <span className="flex items-center gap-1 font-semibold text-brand-700"><PlayCircle size={13} /> Video</span>}
           </div>
         </div>
       </Link>

@@ -56,9 +56,14 @@ export const specialtyLabel = (id: string) => SPECIALTIES.find((s) => s.id === i
 export const approachLabel = (id: string) => APPROACHES.find((a) => a.id === id)?.label ?? id
 export const populationLabel = (id: string) => POPULATIONS.find((p) => p.id === id)?.label ?? id
 
+/**
+ * Verificado el 18 dic 2026 en aquiestoy.cr (Colegio de Profesionales en Psicología) y
+ * Child Helpline International (PANI). Revisar periódicamente: los números y horarios cambian.
+ */
 export const CRISIS_LINES = [
-  { name: 'Emergencias', number: '911', desc: 'Si tu vida o la de alguien más está en peligro inmediato.' },
-  { name: 'Línea “Aquí Estoy”', number: '1322', desc: 'Apoyo emocional y prevención del suicidio, gratuita.' },
+  { name: 'Emergencias', short: 'Emergencias', number: '911', tel: '911', hours: '24 horas, todos los días', desc: 'Si tu vida o la de alguien más está en peligro inmediato.', urgent: true },
+  { name: 'Línea Aquí Estoy', short: 'Aquí Estoy', number: '800-2737869', tel: '8002737869', hours: 'L–V 2:00–10:00 p. m. · Sáb 9:00 a. m.–4:00 p. m.', desc: 'Crisis emocional y prevención del suicidio. Gratuita, del Colegio de Psicólogos (800-AQESTOY).', urgent: false },
+  { name: 'PANI · Línea 1147', short: 'PANI (niñez)', number: '1147', tel: '1147', hours: 'Gratuita y confidencial', desc: 'Para niñas, niños y adolescentes, o adultos preocupados por una persona menor de edad.', urgent: false },
 ]
 
 /** Lugares de referencia (coordenadas aproximadas) para ubicar el punto de búsqueda en el mapa. */

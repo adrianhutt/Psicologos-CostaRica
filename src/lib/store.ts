@@ -21,7 +21,17 @@ export type Appointment = {
   createdAt: string
 }
 
-type State = { favorites: string[]; appointments: Appointment[] }
+export type Registration = { eventId: string; name: string; email: string; createdAt: string }
+
+type State = {
+  favorites: string[]
+  appointments: Appointment[]
+  /** Video de presentación por psicólogo (id → URL). En producción, columna `video_url` de `psychologists`. */
+  videos: Record<string, string>
+  registrations: Registration[]
+}
+
+const EMPTY: State = { favorites: [], appointments: [], videos: {}, registrations: [] }
 
 const KEY = 'sereno-demo-v1'
 const listeners = new Set<() => void>()
@@ -29,9 +39,9 @@ const listeners = new Set<() => void>()
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) return { ...EMPTY, ...JSON.parse(raw) }
   } catch { /* ignore */ }
-  return { favorites: [], appointments: [] }
+  return EMPTY
 }
 
 let state: State = load()
@@ -66,6 +76,18 @@ export function cancelAppointment(id: string) {
   set({ ...state, appointments: state.appointments.map((a) => (a.id === id ? { ...a, status: 'cancelada' } : a)) })
 }
 
+export function setVideo(psychologistId: string, url: string) {
+  const videos = { ...state.videos }
+  if (url) videos[psychologistId] = url
+  else delete videos[psychologistId]
+  set({ ...state, videos })
+}
+
+export function registerForEvent(r: Omit<Registration, 'createdAt'>) {
+  if (state.registrations.some((x) => x.eventId === r.eventId)) return
+  set({ ...state, registrations: [...state.registrations, { ...r, createdAt: new Date().toISOString() }] })
+}
+
 export function resetDemo() {
-  set({ favorites: [], appointments: [] })
+  set(EMPTY)
 }

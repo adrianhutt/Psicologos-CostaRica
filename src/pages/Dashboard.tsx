@@ -1,11 +1,13 @@
-import { Bell, CalendarDays, CheckCircle2, Circle, Eye, MessageSquare, Monitor, Star, TrendingUp, Wallet } from 'lucide-react'
+import { Bell, CalendarDays, CheckCircle2, Circle, Eye, HeartHandshake, MessageSquare, Monitor, PlayCircle, Star, TrendingUp, Users, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Avatar, Stars } from '../components/ui'
+import { Avatar, Stars, VideoPlayer } from '../components/ui'
+import { eventsBy, kindLabel } from '../data/events'
 import { seeded, slotsFor, type Psychologist } from '../data/psychologists'
 import { getAll, getById } from '../lib/api'
 import { crc, fmtDate } from '../lib/format'
-import { useStore } from '../lib/store'
+import { setVideo, useStore } from '../lib/store'
+import { parseVideo } from '../lib/video'
 
 const HOURS = ['07:00', '08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00']
 const PATIENTS = ['Andrea M.', 'Bryan S.', 'Camila R.', 'David L.', 'Elena V.', 'Felipe C.', 'Gloria A.', 'Hugo P.', 'Irene Q.', 'Jorge B.', 'Karen F.', 'Leonardo D.', 'Mónica G.', 'Nicolás H.']
@@ -113,6 +115,38 @@ function MonthlyChart({ p }: { p: Psychologist }) {
   )
 }
 
+function VideoCard({ p }: { p: Psychologist }) {
+  const saved = useStore((s) => s.videos[p.id] ?? '')
+  const [draft, setDraft] = useState<{ id: string; url: string } | null>(null)
+  const url = draft?.id === p.id ? draft.url : saved
+  const valid = !url || !!parseVideo(url)
+  const dirty = url !== saved
+
+  return (
+    <div className="rounded-3xl bg-white border border-slate-200 p-6">
+      <h2 className="font-semibold flex items-center gap-2"><PlayCircle size={16} className="text-brand-600" /> Video de presentación</h2>
+      <p className="mt-1 text-sm text-slate-500">1 a 2 minutos: quién sos, cómo trabajás y qué esperar de la primera sesión. Los perfiles con video generan más confianza.</p>
+      <form
+        className="mt-3 flex flex-col sm:flex-row gap-2"
+        onSubmit={(e) => { e.preventDefault(); if (valid) { setVideo(p.id, url.trim()); setDraft(null) } }}
+      >
+        <input
+          type="url"
+          value={url}
+          onChange={(e) => setDraft({ id: p.id, url: e.target.value })}
+          placeholder="https://youtu.be/… o https://vimeo.com/…"
+          className={`flex-1 rounded-xl border px-3 py-2 text-sm ${valid ? 'border-slate-200' : 'border-rose-400'}`}
+          aria-invalid={!valid}
+        />
+        <button disabled={!dirty || !valid} className="rounded-xl bg-brand-700 disabled:bg-slate-300 text-white px-4 py-2 text-sm font-semibold">Guardar</button>
+        {saved && <button type="button" onClick={() => { setVideo(p.id, ''); setDraft(null) }} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold">Quitar</button>}
+      </form>
+      {!valid && <p className="mt-1 text-xs text-rose-600">Pegá un enlace https de YouTube, Vimeo o un archivo .mp4.</p>}
+      {saved && !dirty && <div className="mt-4"><VideoPlayer url={saved} title={`Video de presentación de ${p.name}`} /></div>}
+    </div>
+  )
+}
+
 export default function Dashboard() {
   const all = getAll()
   const [pid, setPid] = useState(all[0].id)
@@ -127,13 +161,16 @@ export default function Dashboard() {
   const rnd = seeded(`${p.id}-kpi`)
   const views = 300 + Math.floor(rnd() * 900)
   const income = week * p.price * 4
+  const hasVideo = useStore((s) => !!s.videos[p.id])
+  const registrations = useStore((s) => s.registrations)
+  const myEvents = eventsBy(p.id)
 
   const checklist = [
     ['Foto de perfil profesional', false],
     ['Biografía completa', true],
     ['Especialidades y enfoques', true],
     ['Tarifas publicadas', true],
-    ['Video de presentación', false],
+    ['Video de presentación', hasVideo],
     ['Colegiatura verificada', p.verified],
   ] as const
   const done = checklist.filter((c) => c[1]).length
@@ -225,6 +262,8 @@ export default function Dashboard() {
 
           <MonthlyChart p={p} />
 
+          <VideoCard p={p} />
+
           {/* opiniones recientes */}
           <div className="rounded-3xl bg-white border border-slate-200 p-6">
             <h2 className="font-semibold">Opiniones recientes</h2>
@@ -262,6 +301,44 @@ export default function Dashboard() {
               ))}
               {upcoming.length === 0 && <li className="text-sm text-slate-500">No hay citas próximas.</li>}
             </ul>
+          </div>
+
+          {/* trayectoria */}
+          <div className="rounded-3xl bg-white border border-slate-200 p-6">
+            <h2 className="font-semibold flex items-center gap-2"><Users size={16} className="text-brand-600" /> Tu trayectoria en Sereno</h2>
+            <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+              {[[p.stats.patients, 'personas'], [p.stats.completed, 'con alta'], [p.stats.sessions, 'sesiones']].map(([v, l]) => (
+                <div key={l} className="rounded-xl bg-slate-50 py-2">
+                  <dt className="text-lg font-bold tabular-nums">{v.toLocaleString('es-CR')}</dt>
+                  <dd className="text-[11px] text-slate-500">{l}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-xs text-slate-500">Se calcula con tus citas. Marcá “Dar de alta” al cerrar un proceso para que cuente como finalizado.</p>
+          </div>
+
+          {/* talleres */}
+          <div className="rounded-3xl bg-white border border-slate-200 p-6">
+            <h2 className="font-semibold flex items-center gap-2"><HeartHandshake size={16} className="text-brand-600" /> Tus talleres y cursos</h2>
+            {myEvents.length ? (
+              <ul className="mt-3 space-y-3 text-sm">
+                {myEvents.map((e) => {
+                  const mine = registrations.filter((r) => r.eventId === e.id).length
+                  const taken = e.seats - e.seatsLeft + mine
+                  return (
+                    <li key={e.id} className="rounded-xl bg-slate-50 p-3">
+                      <div className="text-xs text-slate-500">{kindLabel(e.kind)} · {e.date.toLocaleDateString('es-CR', { day: 'numeric', month: 'short' })}</div>
+                      <div className="font-semibold leading-snug">{e.title}</div>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div className="h-full bg-brand-600" style={{ width: `${Math.min(100, (taken / e.seats) * 100)}%` }} /></div>
+                      <div className="mt-1 text-xs text-slate-500">{taken} de {e.seats} inscritos {mine > 0 && <span className="text-amber-600">(incluye el tuyo, demo)</span>}</div>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-slate-500">Todavía no publicaste talleres. Los eventos aparecen en tu perfil y en la sección Talleres y cursos.</p>
+            )}
+            <Link to="/eventos" className="mt-3 inline-block text-xs font-semibold text-brand-700">Ver la sección de eventos →</Link>
           </div>
 
           {/* mensajes */}

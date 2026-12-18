@@ -1,21 +1,29 @@
-import { ArrowLeft, Award, Building2, Clock, GraduationCap, Languages, MapPin, MessageCircle, Monitor, Navigation, Quote, Share2, ShieldCheck, Users } from 'lucide-react'
+import { ArrowLeft, Award, Building2, CalendarDays, CheckCircle2, Clock, GraduationCap, HeartHandshake, Languages, MapPin, MessageCircle, Monitor, Navigation, PlayCircle, Quote, Share2, ShieldCheck, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import BookingModal, { DayPicker, SlotPicker } from '../components/BookingModal'
+import EventCard from '../components/EventCard'
 import MapView from '../components/MapView'
 import PsychologistCard from '../components/PsychologistCard'
-import { Avatar, Chip, FavButton, Modal, Stars, Verified } from '../components/ui'
+import { Avatar, Chip, FavButton, Modal, Stars, Verified, VideoPlayer } from '../components/ui'
+import { eventsBy } from '../data/events'
 import { APPROACHES, approachLabel, populationLabel, specialtyLabel } from '../data/taxonomy'
 import { getAll, getById } from '../lib/api'
 import { crc, fmtDate, fmtShort } from '../lib/format'
+import { useStore } from '../lib/store'
+import { parseVideo } from '../lib/video'
 
 const TABS = [
+  ['video', 'Video'],
   ['sobre', 'Sobre mí'],
   ['formacion', 'Formación'],
+  ['eventos', 'Talleres'],
   ['tarifas', 'Tarifas'],
   ['opiniones', 'Opiniones'],
   ['ubicacion', 'Ubicación'],
 ] as const
+
+const num = (n: number) => n.toLocaleString('es-CR')
 
 export default function Profile() {
   const { id } = useParams()
@@ -26,6 +34,7 @@ export default function Profile() {
   const [contact, setContact] = useState(false)
   const [sent, setSent] = useState(false)
   const [copied, setCopied] = useState(false)
+  const videoUrl = useStore((s) => (id ? s.videos[id] : undefined))
 
   if (!p) return <div className="p-20 text-center">Perfil no encontrado. <Link to="/buscar" className="text-brand-700 font-semibold">Volver a buscar</Link></div>
 
@@ -39,6 +48,15 @@ export default function Profile() {
     setCopied(true)
     setTimeout(() => setCopied(false), 1800)
   }
+
+  const hasVideo = !!videoUrl && !!parseVideo(videoUrl)
+  const events = eventsBy(p.id)
+  const tabs = TABS.filter(([t]) => (t !== 'video' || hasVideo) && (t !== 'eventos' || events.length > 0))
+  const stats = [
+    [Users, num(p.stats.patients), 'personas atendidas'],
+    [CheckCircle2, num(p.stats.completed), 'procesos finalizados'],
+    [CalendarDays, num(p.stats.sessions), 'sesiones realizadas'],
+  ] as const
 
   const dist = [5, 4, 3, 2, 1].map((s) => ({ s, n: p.reviews.filter((r) => r.rating === s).length }))
 
@@ -76,6 +94,20 @@ export default function Profile() {
               </div>
             </div>
             {copied && <p className="mt-2 text-xs text-brand-700">Enlace copiado ✓</p>}
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+              {stats.map(([Icon, value, label]) => (
+                <div key={label} className="rounded-2xl border border-slate-200 bg-slate-50/60 px-3 py-3 sm:px-4">
+                  <div className="flex items-center gap-1.5 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums"><Icon size={18} className="text-brand-600 shrink-0" /> {value}</div>
+                  <div className="text-xs sm:text-sm text-slate-500">{label}</div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-slate-400">Registro de su práctica en Sereno (datos de demostración). “Finalizado” = proceso cerrado con alta.</p>
+            {hasVideo && (
+              <a href="#video" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 text-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-800">
+                <PlayCircle size={18} /> Ver video de presentación
+              </a>
+            )}
             <blockquote className="mt-6 rounded-2xl bg-brand-50 p-4 flex gap-3 text-brand-900 italic">
               <Quote size={20} className="shrink-0 text-brand-500" /> {p.quote}
             </blockquote>
@@ -83,10 +115,18 @@ export default function Profile() {
 
           {/* pestañas como anclas */}
           <nav className="sticky top-16 z-[100] bg-sky-page/95 backdrop-blur mt-6 flex gap-1 overflow-x-auto py-2 border-b border-slate-200">
-            {TABS.map(([id, label]) => (
+            {tabs.map(([id, label]) => (
               <a key={id} href={`#${id}`} className="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-white whitespace-nowrap">{label}</a>
             ))}
           </nav>
+
+          {hasVideo && (
+            <section id="video" className="scroll-mt-32 mt-6 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8">
+              <h2 className="text-xl font-bold flex items-center gap-2"><PlayCircle size={20} className="text-brand-600" /> Conocé a {p.name.split(' ')[0]}</h2>
+              <p className="mt-1 text-sm text-slate-500">Un video corto donde cuenta cómo trabaja y qué podés esperar de la primera sesión.</p>
+              <div className="mt-4"><VideoPlayer url={videoUrl!} title={`Video de presentación de ${p.name}`} /></div>
+            </section>
+          )}
 
           <section id="sobre" className="scroll-mt-32 mt-6 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 space-y-6">
             <div>
@@ -135,6 +175,14 @@ export default function Profile() {
               </li>
             </ol>
           </section>
+
+          {events.length > 0 && (
+            <section id="eventos" className="scroll-mt-32 mt-6 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8">
+              <h2 className="text-xl font-bold flex items-center gap-2"><HeartHandshake size={20} className="text-brand-600" /> Talleres y cursos que imparte</h2>
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">{events.map((e) => <EventCard key={e.id} e={e} hideOrganizer />)}</div>
+              <Link to="/eventos" className="mt-4 inline-block text-sm font-semibold text-brand-700">Ver todos los talleres, cursos y congresos →</Link>
+            </section>
+          )}
 
           <section id="tarifas" className="scroll-mt-32 mt-6 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8">
             <h2 className="text-xl font-bold">Tarifas</h2>

@@ -1,4 +1,4 @@
-import { BarChart3, CalendarCheck, Camera, Check, CheckCircle2, CreditCard, Globe, MessageSquare, Video } from 'lucide-react'
+import { BarChart3, CalendarCheck, Camera, Check, CheckCircle2, CreditCard, Globe, HeartHandshake, MessageSquare, PlayCircle, Video } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Section } from '../components/ui'
@@ -46,6 +46,8 @@ export default function ForPros() {
             [Video, 'Videollamada segura', 'Sesiones en línea sin instalar nada, con sala de espera.'],
             [MessageSquare, 'Recordatorios automáticos', 'Menos ausencias con recordatorios por correo y WhatsApp.'],
             [BarChart3, 'Estadísticas', 'Visitas, conversiones e ingresos de tu consulta en un vistazo.'],
+            [PlayCircle, 'Video de presentación', 'Pegá un enlace de YouTube o Vimeo y los pacientes te conocen antes de la primera cita.'],
+            [HeartHandshake, 'Talleres, cursos y congresos', 'Publicá tus talleres y grupos para el público, o tu formación para colegas, y recibí inscripciones.'],
           ].map(([Icon, t, d]) => {
             const I = Icon as typeof Globe
             return (

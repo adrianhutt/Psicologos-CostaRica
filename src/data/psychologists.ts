@@ -48,9 +48,14 @@ export type Psychologist = {
   color: string
   /** Foto de referencia (demo). En producción, la sube cada profesional. */
   photo: string
+  /**
+   * Trayectoria en la plataforma (demo). En producción se cuenta a partir de las citas:
+   * personas distintas atendidas, procesos que el profesional cerró con alta y sesiones realizadas.
+   */
+  stats: { patients: number; completed: number; sessions: number }
 }
 
-type Base = Omit<Psychologist, 'id' | 'reviews' | 'rating' | 'reviewCount' | 'color' | 'photo' | 'license' | 'verified' | 'education' | 'responseHours' | 'sessionMinutes'> & {
+type Base = Omit<Psychologist, 'id' | 'reviews' | 'rating' | 'reviewCount' | 'color' | 'photo' | 'stats' | 'license' | 'verified' | 'education' | 'responseHours' | 'sessionMinutes'> & {
   degree: string
   school: string
 }
@@ -355,6 +360,13 @@ export const PSYCHOLOGISTS: Psychologist[] = BASES.map((b, i) => {
     }
   }).sort((a, z) => z.date.localeCompare(a.date))
   const { degree, school, ...rest } = b
+  const srnd = seeded(`${b.name}-stats`)
+  const patients = Math.round(b.years * (14 + srnd() * 12))
+  const stats = {
+    patients,
+    completed: Math.round(patients * (0.55 + srnd() * 0.2)),
+    sessions: Math.round(patients * (9 + srnd() * 6)),
+  }
   return {
     ...rest,
     id,
@@ -363,6 +375,7 @@ export const PSYCHOLOGISTS: Psychologist[] = BASES.map((b, i) => {
     reviewCount: 8 + Math.floor(rnd() * 140),
     color: COLORS[i % COLORS.length],
     photo: photoFor(i),
+    stats,
     license: `PSI-${(3000 + Math.floor(rnd() * 9000)).toString()}`,
     verified: i % 7 !== 5,
     responseHours: [1, 2, 4, 6, 12, 24][Math.floor(rnd() * 6)],

@@ -2,8 +2,10 @@ import { ArrowRight, CalendarCheck, ChevronDown, Lock, MapPin, Search, ShieldChe
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import MapView from '../components/MapView'
+import EventCard from '../components/EventCard'
 import PsychologistCard from '../components/PsychologistCard'
 import { Section } from '../components/ui'
+import { EVENTS } from '../data/events'
 import { PROVINCES, SPECIALTIES } from '../data/taxonomy'
 import { getAll } from '../lib/api'
 
@@ -152,6 +154,17 @@ export default function Home() {
       <Section title="Profesionales destacados" subtitle="Los mejor valorados por sus pacientes este mes.">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {featured.map((p) => <PsychologistCard key={p.id} p={p} />)}
+        </div>
+      </Section>
+
+      {/* EVENTS */}
+      <Section title="Próximos talleres y grupos" subtitle="Espacios grupales para aprender herramientas y acompañarte con otras personas, presenciales o en línea.">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {EVENTS.filter((e) => e.audience === 'publico').slice(0, 3).map((e) => <EventCard key={e.id} e={e} />)}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-semibold text-brand-700">
+          <Link to="/eventos?para=publico" className="inline-flex items-center gap-1">Ver todos los talleres <ArrowRight size={16} /></Link>
+          <Link to="/eventos?para=profesionales" className="inline-flex items-center gap-1">Cursos y congresos para profesionales <ArrowRight size={16} /></Link>
         </div>
       </Section>
 

@@ -2,6 +2,7 @@ import { BadgeCheck, Heart, Star } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { initials, type Psychologist } from '../data/psychologists'
 import { toggleFavorite, useStore } from '../lib/store'
+import { parseVideo } from '../lib/video'
 
 export function Avatar({ p, size = 64, round }: { p: Psychologist; size?: number; round?: boolean }) {
   const [broken, setBroken] = useState(false)
@@ -89,6 +90,29 @@ export function Modal({ open, onClose, children, wide }: { open: boolean; onClos
       <div className={`w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'} max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl`} onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
+    </div>
+  )
+}
+
+/** Video de presentación del profesional (o null si el enlace no es válido). */
+export function VideoPlayer({ url, title }: { url: string; title: string }) {
+  const v = parseVideo(url)
+  if (!v) return null
+  return (
+    <div className="aspect-video w-full overflow-hidden rounded-2xl bg-slate-900">
+      {v.kind === 'iframe' ? (
+        <iframe
+          src={v.src}
+          title={title}
+          className="h-full w-full"
+          loading="lazy"
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : (
+        <video src={v.src} controls preload="metadata" className="h-full w-full" aria-label={title} />
+      )}
     </div>
   )
 }

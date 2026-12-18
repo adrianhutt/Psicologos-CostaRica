@@ -45,23 +45,36 @@ export default function Resources() {
   const [open, setOpen] = useState<number | null>(null)
   return (
     <>
-      <section id="crisis" className="bg-rose-50 border-b border-rose-100">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
-          <h1 className="text-3xl font-bold text-rose-950 flex items-center gap-2"><LifeBuoy /> Ayuda inmediata</h1>
-          <p className="mt-2 text-rose-900 max-w-2xl">Si estás pensando en hacerte daño o sentís que no podés más, no estás solo/a. Llamá ahora: hay personas preparadas para escucharte.</p>
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl">
+      <section id="crisis" className="scroll-mt-40 bg-rose-50 border-b-2 border-rose-200">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-14 sm:py-20">
+          <h1 className="text-4xl sm:text-5xl font-bold text-rose-950 flex items-center gap-3"><LifeBuoy size={44} className="text-rose-600 shrink-0" /> Ayuda inmediata</h1>
+          <p className="mt-4 text-lg sm:text-xl text-rose-900 max-w-3xl">Si estás pensando en hacerte daño o sentís que no podés más, no estás solo/a. Llamá ahora: hay personas preparadas para escucharte.</p>
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
             {CRISIS_LINES.map((c) => (
-              <a key={c.number} href={`tel:${c.number}`} className="rounded-2xl bg-white border border-rose-200 p-5 flex items-center gap-4 hover:shadow-md">
-                <div className="w-14 h-14 rounded-2xl bg-rose-600 text-white grid grid-cols-1 place-items-center"><Phone /></div>
-                <div>
-                  <div className="text-sm text-slate-500">{c.name}</div>
-                  <div className="text-3xl font-bold text-slate-900">{c.number}</div>
-                  <div className="text-xs text-slate-500">{c.desc}</div>
-                </div>
+              <a
+                key={c.number}
+                href={`tel:${c.tel}`}
+                className={`group rounded-3xl p-6 sm:p-7 flex flex-col gap-3 shadow-sm hover:shadow-xl transition ${c.urgent ? 'bg-rose-600 text-white' : 'bg-white text-slate-900 border-2 border-rose-200 hover:border-rose-400'}`}
+              >
+                <div className={`text-base font-semibold ${c.urgent ? 'text-rose-50' : 'text-rose-700'}`}>{c.name}</div>
+                <div className={`font-extrabold tracking-tight tabular-nums leading-none whitespace-nowrap ${c.number.length > 5 ? 'text-4xl lg:text-5xl' : 'text-5xl sm:text-6xl'}`}>{c.number}</div>
+                <p className={`text-base ${c.urgent ? 'text-rose-50' : 'text-slate-600'}`}>{c.desc}</p>
+                <p className={`text-sm font-medium ${c.urgent ? 'text-rose-100' : 'text-slate-500'}`}>{c.hours}</p>
+                <span className={`mt-auto inline-flex items-center justify-center gap-2 rounded-2xl py-3.5 text-lg font-bold ${c.urgent ? 'bg-white text-rose-700' : 'bg-rose-600 text-white group-hover:bg-rose-700'}`}>
+                  <Phone size={20} /> Llamar al {c.number}
+                </span>
               </a>
             ))}
           </div>
-          <p className="mt-4 text-xs text-rose-800/70">Verificá los números vigentes con las autoridades de salud antes de publicar esta plataforma.</p>
+          <div className="mt-8 rounded-2xl bg-white/70 border border-rose-200 p-5 max-w-3xl text-rose-950">
+            <h2 className="font-bold text-lg">Si estás con alguien en riesgo</h2>
+            <ul className="mt-2 space-y-1 text-base list-disc pl-5">
+              <li>No lo dejés solo/a y hablale con calma, sin juzgar.</li>
+              <li>Alejá objetos con los que pueda hacerse daño, si es seguro hacerlo.</li>
+              <li>Si hay peligro inmediato, llamá al 911.</li>
+            </ul>
+          </div>
+          <p className="mt-4 text-xs text-rose-800/70">Números revisados en diciembre de 2026. Verificalos de nuevo antes de publicar la plataforma.</p>
         </div>
       </section>
 
